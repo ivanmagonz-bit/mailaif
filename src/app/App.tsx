@@ -4,7 +4,12 @@ import { AssetDetailScreen } from '../screens/Activos/AssetDetailScreen'
 import { AssetFormScreen } from '../screens/Activos/AssetFormScreen'
 import { LiabilityFormScreen } from '../screens/Activos/LiabilityFormScreen'
 import { AjustesScreen } from '../screens/Ajustes/AjustesScreen'
+import { CategoriesScreen } from '../screens/Ajustes/CategoriesScreen'
 import { AportacionScreen } from '../screens/Aportacion/AportacionScreen'
+import { EntryFormScreen } from '../screens/Mes/EntryFormScreen'
+import { MesScreen } from '../screens/Mes/MesScreen'
+import { RecurrentesScreen } from '../screens/Mes/RecurrentesScreen'
+import { RecurringFormScreen } from '../screens/Mes/RecurringFormScreen'
 import { PatrimonioScreen } from '../screens/Patrimonio/PatrimonioScreen'
 import { AppLayout } from './AppLayout'
 
@@ -22,8 +27,15 @@ export function AppRoutes() {
         <Route path="activos/deudas/:id" element={<LiabilityFormScreen />} />
         <Route path="activos/:id" element={<AssetDetailScreen />} />
         <Route path="activos/:id/editar" element={<AssetFormScreen />} />
+        <Route path="mes" element={<MesScreen />} />
+        <Route path="mes/nuevo" element={<EntryFormScreen />} />
+        <Route path="mes/recurrentes" element={<RecurrentesScreen />} />
+        <Route path="mes/recurrentes/nuevo" element={<RecurringFormScreen />} />
+        <Route path="mes/recurrentes/:id" element={<RecurringFormScreen />} />
+        <Route path="mes/:id" element={<EntryFormScreen />} />
         <Route path="anadir" element={<AportacionScreen />} />
         <Route path="ajustes" element={<AjustesScreen />} />
+        <Route path="ajustes/categorias" element={<CategoriesScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

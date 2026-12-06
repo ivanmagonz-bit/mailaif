@@ -2,8 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { todayIso } from '../domain/dates'
 import { computeNetWorth, type NetWorth, type Position } from '../domain/valuation'
+import { mergeCategories } from '../domain/cashflow'
 import type {
   Asset,
+  CashflowEntry,
+  Category,
+  RecurringCashflow,
   Liability,
   MonthlySnapshot,
   PricePoint,
@@ -57,4 +61,36 @@ export function useNetWorth(data: AppData | undefined): NetWorth | undefined {
 
 export function positionsById(nw: NetWorth | undefined): Map<string, Position> {
   return new Map((nw?.positions ?? []).map((p) => [p.assetId, p]))
+}
+
+export interface CashflowData {
+  categories: Category[]
+  categoryById: Map<string, Category>
+  /** Más recientes primero. */
+  entries: CashflowEntry[]
+  recurring: RecurringCashflow[]
+  liabilities: Liability[]
+}
+
+/** Datos de la sección Mes (Fase 3). */
+export function useCashflowData(): CashflowData | undefined {
+  return useLiveQuery(async () => {
+    const [stored, entries, recurring, liabilities] = await Promise.all([
+      db.categories.toArray(),
+      db.cashflow.orderBy('date').reverse().toArray(),
+      db.recurringCashflows.toArray(),
+      db.liabilities.toArray(),
+    ])
+    const categories = mergeCategories(stored)
+    // Mismo día: lo último anotado primero.
+    entries.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+    recurring.sort((a, b) => a.dayOfMonth - b.dayOfMonth || a.name.localeCompare(b.name, 'es'))
+    return {
+      categories,
+      categoryById: new Map(categories.map((c) => [c.id, c])),
+      entries,
+      recurring,
+      liabilities,
+    }
+  })
 }

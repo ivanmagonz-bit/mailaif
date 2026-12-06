@@ -2,8 +2,15 @@ import { isValidIsoDate, todayIso } from '../domain/dates'
 import { parseUnits } from '../domain/decimal'
 import { validateIsin } from '../domain/isin'
 import { clampDayOfMonth } from '../domain/recurring'
+import { fallbackCategoryId } from '../domain/cashflow'
 import {
+  DEFAULT_CATEGORIES,
+  FREQUENCIES,
   type Asset,
+  type CashflowEntry,
+  type CashflowKind,
+  type Category,
+  type RecurringCashflow,
   type Liability,
   type MonthlySnapshot,
   type PricePoint,
@@ -249,8 +256,18 @@ export async function updateLiability(
   await db.liabilities.put({ ...validateLiability(input), id, updatedAt: nowIso() })
 }
 
+/** Borra la deuda y desvincula los recurrentes que la amortizaban. */
 export async function deleteLiability(id: string, db: MailaifDB = defaultDb): Promise<void> {
-  await db.liabilities.delete(id)
+  await db.transaction('rw', db.liabilities, db.recurringCashflows, async () => {
+    await db.recurringCashflows
+      .where('liabilityId')
+      .equals(id)
+      .modify((r) => {
+        delete r.liabilityId
+        delete r.principalCents
+      })
+    await db.liabilities.delete(id)
+  })
 }
 
 // ── Reglas recurrentes ───────────────────────────────────────────────────────
@@ -306,6 +323,206 @@ export async function addSnapshots(
 /** Borrar una foto es la única forma de rehacerla (acción explícita del usuario). */
 export async function deleteSnapshot(month: string, db: MailaifDB = defaultDb): Promise<void> {
   await db.snapshots.delete(month)
+}
+
+// ── Flujo de caja (Fase 3) ───────────────────────────────────────────────────
+
+function cleanName(name: string, field = 'name', max = 60): string {
+  const v = name.trim()
+  if (!v) throw new ValidationError('Pon un nombre', field)
+  if (v.length > max) throw new ValidationError('Nombre demasiado largo', field)
+  assertNoAccountNumber(v, field)
+  return v
+}
+
+const isDefaultCategory = (id: string) => DEFAULT_CATEGORIES.some((c) => c.id === id)
+
+/** Crea una categoría propia o renombra/archiva una (también las de serie). */
+export async function saveCategory(
+  input: { id?: string; name: string; kind: CashflowKind; archived?: boolean },
+  db: MailaifDB = defaultDb,
+): Promise<Category> {
+  const base = input.id ? DEFAULT_CATEGORIES.find((c) => c.id === input.id) : undefined
+  const cat: Category = {
+    id: input.id ?? newId(),
+    name: cleanName(input.name),
+    kind: base?.kind ?? input.kind,
+    ...(input.archived ? { archived: true } : {}),
+  }
+  await db.categories.put(cat)
+  return cat
+}
+
+/** Borra una categoría propia sin uso. Las de serie solo se archivan. */
+export async function deleteCategory(id: string, db: MailaifDB = defaultDb): Promise<void> {
+  if (isDefaultCategory(id)) throw new ValidationError('Las categorías de serie solo se archivan')
+  const used =
+    (await db.cashflow.where('categoryId').equals(id).count()) +
+    (await db.recurringCashflows.where('categoryId').equals(id).count())
+  if (used > 0) throw new ValidationError('Está en uso: archívala en lugar de borrarla')
+  await db.categories.delete(id)
+}
+
+async function assertCategory(categoryId: string, kind: CashflowKind, db: MailaifDB) {
+  const known =
+    DEFAULT_CATEGORIES.find((c) => c.id === categoryId) ?? (await db.categories.get(categoryId))
+  if (!known || known.kind !== kind) throw new ValidationError('Elige una categoría', 'categoryId')
+}
+
+export type EntryInput = Pick<CashflowEntry, 'kind' | 'date' | 'amountCents' | 'categoryId'> & {
+  note?: string
+  recurringId?: string
+}
+
+async function validateEntry(input: EntryInput, db: MailaifDB): Promise<EntryInput> {
+  assertCents(input.amountCents, 'amountCents', { allowZero: false })
+  assertDate(input.date)
+  const categoryId = input.categoryId || fallbackCategoryId(input.kind)
+  await assertCategory(categoryId, input.kind, db)
+  const note = input.note?.trim() || undefined
+  if (note && note.length > 200) throw new ValidationError('Nota demasiado larga', 'note')
+  assertNoAccountNumber(note, 'note')
+  return { ...input, categoryId, note }
+}
+
+export async function addEntry(
+  input: EntryInput,
+  db: MailaifDB = defaultDb,
+): Promise<CashflowEntry> {
+  const e: CashflowEntry = { ...(await validateEntry(input, db)), id: newId(), createdAt: nowIso() }
+  await db.cashflow.add(e)
+  return e
+}
+
+/** Edita importe, fecha, categoría o nota. La amortización hecha, si la hubo, no cambia. */
+export async function updateEntry(
+  id: string,
+  input: EntryInput,
+  db: MailaifDB = defaultDb,
+): Promise<void> {
+  const prev = await db.cashflow.get(id)
+  if (!prev) throw new ValidationError('El movimiento no existe')
+  const v = await validateEntry({ ...input, recurringId: prev.recurringId }, db)
+  await db.cashflow.put({ ...prev, ...v, note: v.note })
+}
+
+/** Borra el movimiento y, si amortizó una deuda, le devuelve lo restado. */
+export async function deleteEntry(id: string, db: MailaifDB = defaultDb): Promise<void> {
+  await db.transaction('rw', db.cashflow, db.liabilities, async () => {
+    const e = await db.cashflow.get(id)
+    if (!e) return
+    if (e.liabilityId && e.amortizedCents) {
+      const l = await db.liabilities.get(e.liabilityId)
+      if (l)
+        await db.liabilities.update(l.id, {
+          outstandingCents: l.outstandingCents + e.amortizedCents,
+          updatedAt: nowIso(),
+        })
+    }
+    await db.cashflow.delete(id)
+  })
+}
+
+export type RecurringCashflowInput = Omit<RecurringCashflow, 'id' | 'createdAt'>
+
+async function validateRecurringCashflow(
+  input: RecurringCashflowInput,
+  db: MailaifDB,
+): Promise<RecurringCashflowInput> {
+  assertCents(input.amountCents, 'amountCents', { allowZero: false })
+  if (!(FREQUENCIES as readonly string[]).includes(input.frequency))
+    throw new ValidationError('Frecuencia no válida', 'frequency')
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/u.test(input.startMonth))
+    throw new ValidationError('Mes no válido', 'startMonth')
+  const categoryId = input.categoryId || fallbackCategoryId(input.kind)
+  await assertCategory(categoryId, input.kind, db)
+  let { liabilityId, principalCents } = input
+  if (input.kind !== 'expense' || !liabilityId) {
+    liabilityId = undefined
+    principalCents = undefined
+  } else {
+    if (!(await db.liabilities.get(liabilityId)))
+      throw new ValidationError('La deuda no existe', 'liabilityId')
+    assertCents(principalCents ?? 0, 'principalCents')
+    if ((principalCents ?? 0) > input.amountCents)
+      throw new ValidationError('La amortización no puede superar la cuota', 'principalCents')
+  }
+  return {
+    ...input,
+    name: cleanName(input.name),
+    categoryId,
+    dayOfMonth: clampDayOfMonth(input.dayOfMonth),
+    liabilityId,
+    principalCents: liabilityId ? (principalCents ?? 0) : undefined,
+  }
+}
+
+export async function createRecurringCashflow(
+  input: RecurringCashflowInput,
+  db: MailaifDB = defaultDb,
+): Promise<RecurringCashflow> {
+  const r: RecurringCashflow = {
+    ...(await validateRecurringCashflow(input, db)),
+    id: newId(),
+    createdAt: nowIso(),
+  }
+  await db.recurringCashflows.add(r)
+  return r
+}
+
+export async function updateRecurringCashflow(
+  id: string,
+  input: RecurringCashflowInput,
+  db: MailaifDB = defaultDb,
+): Promise<void> {
+  const prev = await db.recurringCashflows.get(id)
+  if (!prev) throw new ValidationError('El recurrente no existe')
+  await db.recurringCashflows.put({
+    ...(await validateRecurringCashflow(input, db)),
+    id,
+    createdAt: prev.createdAt,
+  })
+}
+
+/** Borra el recurrente. Los movimientos ya anotados se quedan. */
+export async function deleteRecurringCashflow(
+  id: string,
+  db: MailaifDB = defaultDb,
+): Promise<void> {
+  await db.recurringCashflows.delete(id)
+}
+
+/**
+ * Anota un recurrente vencido (F3.5). Si es la cuota de una deuda, resta la parte de capital
+ * del pendiente (F3.4), sin bajar de cero, y guarda cuánto restó para poder deshacerlo.
+ */
+export async function confirmRecurringCashflow(
+  rule: RecurringCashflow,
+  date: string,
+  db: MailaifDB = defaultDb,
+  amountCents: number = rule.amountCents,
+): Promise<CashflowEntry> {
+  return db.transaction('rw', [db.cashflow, db.liabilities, db.categories], async () => {
+    const v = await validateEntry(
+      { kind: rule.kind, date, amountCents, categoryId: rule.categoryId, recurringId: rule.id },
+      db,
+    )
+    const entry: CashflowEntry = { ...v, note: rule.name, id: newId(), createdAt: nowIso() }
+    if (rule.liabilityId && rule.principalCents) {
+      const l = await db.liabilities.get(rule.liabilityId)
+      if (l) {
+        const amortized = Math.min(rule.principalCents, l.outstandingCents)
+        await db.liabilities.update(l.id, {
+          outstandingCents: l.outstandingCents - amortized,
+          updatedAt: nowIso(),
+        })
+        entry.liabilityId = l.id
+        entry.amortizedCents = amortized
+      }
+    }
+    await db.cashflow.add(entry)
+    return entry
+  })
 }
 
 // ── Meta ─────────────────────────────────────────────────────────────────────

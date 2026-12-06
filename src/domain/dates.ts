@@ -82,3 +82,38 @@ export function formatMonthLong(month: MonthKey): string {
   const [y, m] = month.split('-').map(Number) as [number, number]
   return monthLongFormatter.format(new Date(Date.UTC(y, m - 1, 1)))
 }
+
+/** Suma días a una fecha ISO (negativo para restar). */
+export function addDays(date: IsoDate, days: number): IsoDate {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  const dt = new Date(Date.UTC(y, m - 1, d + days))
+  return dt.toISOString().slice(0, 10)
+}
+
+/** Meses de `from` a `to` (negativo si `to` es anterior). */
+export function monthDiff(from: MonthKey, to: MonthKey): number {
+  const [y1, m1] = from.split('-').map(Number) as [number, number]
+  const [y2, m2] = to.split('-').map(Number) as [number, number]
+  return (y2 - y1) * 12 + (m2 - m1)
+}
+
+/** "2026-12-06" → "dom 6 dic". */
+export function formatDayShort(date: IsoDate): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  return dayShortFormatter
+    .format(new Date(Date.UTC(y, m - 1, d)))
+    .replace(/\./gu, '')
+    .replace(',', '')
+}
+
+const dayShortFormatter = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+/** Primera letra en mayúscula: "diciembre de 2026" → "Diciembre de 2026". */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
