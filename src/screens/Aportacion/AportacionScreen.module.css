@@ -1,14 +1,17 @@
-.form {
-  margin-top: var(--space-4);
+.amountCard {
 }
 
-.submit {
-  margin-top: var(--space-6);
-}
-
-.note {
-  margin: var(--space-3) 0 0;
-  text-align: center;
+.preview {
+  margin: var(--space-2) 0 0;
   font: var(--text-footnote);
   color: var(--color-text-secondary);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-accent-text);
+  font: var(--text-headline);
+  text-decoration: none;
 }

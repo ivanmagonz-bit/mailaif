@@ -1,0 +1,101 @@
+.kicker {
+  margin: calc(-1 * var(--space-3)) var(--space-1) 0;
+  font: var(--text-subhead);
+  color: var(--color-text-secondary);
+}
+
+.label {
+  margin: 0;
+  font: var(--text-subhead);
+  color: var(--color-text-secondary);
+}
+
+.hero {
+  margin: var(--space-1) 0 0;
+  font: var(--text-hero);
+}
+
+.sub,
+.warn {
+  margin: var(--space-1) 0 0;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.warn {
+  color: var(--color-type-stock);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 0.5px solid var(--color-separator);
+}
+
+.stats dt {
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font: var(--text-callout);
+}
+
+.pos {
+  color: var(--color-positive);
+}
+
+.neg {
+  color: var(--color-negative);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.icon {
+  color: var(--color-text-secondary);
+}
+
+.link {
+  color: var(--color-accent-text);
+}
+
+.empty {
+  margin: 0 var(--space-4);
+  font: var(--text-subhead);
+  color: var(--color-text-secondary);
+}
+
+.manage {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.footnote {
+  margin: 0 var(--space-4);
+  text-align: center;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.txSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.txLine {
+  margin: 0 0 var(--space-2);
+  text-align: center;
+  font: var(--text-callout);
+}

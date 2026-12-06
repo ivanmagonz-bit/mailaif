@@ -1,0 +1,46 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.text,
+.warn,
+.ok,
+.error {
+  margin: 0;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.warn {
+  color: var(--color-type-stock);
+}
+
+.ok {
+  color: var(--color-positive);
+}
+
+.error {
+  color: var(--color-negative);
+}
+
+.file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  border: 1.5px dashed var(--color-separator);
+  border-radius: 12px;
+  color: var(--color-accent-text);
+  font: var(--text-headline);
+  cursor: pointer;
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
