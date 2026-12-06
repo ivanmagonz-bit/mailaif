@@ -1,0 +1,68 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.inputWrap {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  border-bottom: 0.5px solid var(--color-separator);
+  transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font: var(--text-body);
+  /* 16px+ evita el zoom automático de iOS al enfocar */
+  font-size: max(17px, 1em);
+  font-variant-numeric: tabular-nums;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.inputWrap:focus-within {
+  border-bottom-color: var(--color-accent);
+  box-shadow: 0 1px 0 0 var(--color-accent);
+}
+
+.input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+}
+
+.input[aria-invalid='true'] {
+  color: var(--color-negative);
+}
+
+.currency {
+  color: var(--color-text-secondary);
+}
+
+.large .input {
+  font: var(--text-hero);
+}
+
+.large .currency {
+  font: 600 28px/34px var(--font-display);
+}
+
+.error {
+  margin: 0;
+  font: var(--text-footnote);
+  color: var(--color-negative);
+}

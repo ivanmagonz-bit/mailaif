@@ -1,0 +1,16 @@
+.label {
+  margin: 0;
+  font: var(--text-subhead);
+  color: var(--color-text-secondary);
+}
+
+.hero {
+  margin: var(--space-1) 0 0;
+  font: var(--text-hero);
+}
+
+.hint {
+  margin: var(--space-3) 0 0;
+  font: var(--text-subhead);
+  color: var(--color-text-secondary);
+}

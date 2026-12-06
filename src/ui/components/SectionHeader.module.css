@@ -1,0 +1,19 @@
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4) var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-footnote);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}
+
+.action {
+  font: var(--text-subhead);
+}

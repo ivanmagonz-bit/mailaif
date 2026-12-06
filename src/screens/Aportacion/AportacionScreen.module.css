@@ -1,0 +1,14 @@
+.form {
+  margin-top: var(--space-4);
+}
+
+.submit {
+  margin-top: var(--space-6);
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  text-align: center;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}

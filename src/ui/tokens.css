@@ -1,0 +1,105 @@
+/* Tokens visuales de Mailaif (plan §6). Claro por defecto, oscuro con prefers-color-scheme. */
+:root {
+  color-scheme: light dark;
+
+  /* Tipografía */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --text-large-title: 700 34px/41px var(--font-display);
+  --text-hero: 700 40px/48px var(--font-display);
+  --text-title: 600 20px/25px var(--font-display);
+  --text-headline: 600 17px/22px var(--font-sans);
+  --text-body: 400 17px/22px var(--font-sans);
+  --text-callout: 400 16px/21px var(--font-sans);
+  --text-subhead: 400 15px/20px var(--font-sans);
+  --text-footnote: 400 13px/18px var(--font-sans);
+  --text-caption: 500 10px/12px var(--font-sans);
+
+  /* Colores (claro) */
+  --color-bg: #f2f2f7;
+  --color-card: #ffffff;
+  --color-card-pressed: #e5e5ea;
+  --color-fill: rgba(118, 118, 128, 0.12);
+  --color-text: #1c1c1e;
+  --color-text-secondary: #6c6c70;
+  --color-separator: #e5e5ea;
+  --color-accent: #0a84ff;
+  --color-accent-text: #0066cc;
+  --color-on-accent: #ffffff;
+  --color-positive: #1e7b34;
+  --color-positive-chart: #34c759;
+  --color-negative: #c4251c;
+  --color-bar: rgba(249, 249, 249, 0.8);
+  --color-bar-border: rgba(0, 0, 0, 0.15);
+  --color-overlay: rgba(0, 0, 0, 0.35);
+  --color-segment-selected: #ffffff;
+
+  /* Colores por tipo de activo */
+  --color-type-real-estate: #0a84ff;
+  --color-type-fund: #5e5ce6;
+  --color-type-stock: #ff9f0a;
+  --color-type-pension: #bf5af2;
+  --color-type-savings: #30b0c7;
+  --color-type-crypto: #ffcc00;
+  --color-type-debt: #ff3b30;
+
+  /* Radios */
+  --radius-card: 18px;
+  --radius-control: 10px;
+  --radius-segment: 9px;
+  --radius-sheet: 14px;
+  --radius-pill: 999px;
+
+  /* Espaciado (múltiplos de 4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Tamaños */
+  --touch-target: 44px;
+  --tabbar-height: 49px;
+  --content-max-width: 720px;
+
+  /* Safe areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Movimiento */
+  --duration-fast: 200ms;
+  --duration-normal: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --color-card: #1c1c1e;
+    --color-card-pressed: #2c2c2e;
+    --color-fill: rgba(118, 118, 128, 0.24);
+    --color-text: #ffffff;
+    --color-text-secondary: #98989f;
+    --color-separator: #38383a;
+    --color-accent-text: #409cff;
+    --color-positive: #30d158;
+    --color-negative: #ff453a;
+    --color-bar: rgba(22, 22, 23, 0.8);
+    --color-bar-border: rgba(255, 255, 255, 0.15);
+    --color-overlay: rgba(0, 0, 0, 0.55);
+    --color-segment-selected: #636366;
+    --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

@@ -1,0 +1,10 @@
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  overflow: hidden;
+}
+
+.flush {
+  padding: 0;
+}

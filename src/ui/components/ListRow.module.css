@@ -1,0 +1,104 @@
+.group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  position: relative;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 0 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+}
+
+.interactive {
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.interactive:active {
+  background: var(--color-card-pressed);
+}
+
+@media (hover: hover) {
+  .interactive:hover {
+    background: var(--color-card-pressed);
+  }
+}
+
+.leading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+}
+
+/* Separador interior: empieza tras el icono, como en iOS */
+.item + .item .body {
+  border-top: 0.5px solid var(--color-separator);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  font: var(--text-subhead);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trailing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  font: var(--text-body);
+}
+
+.valueDetail {
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+}
