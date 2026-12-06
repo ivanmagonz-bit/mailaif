@@ -1,5 +1,13 @@
 import { MailaifDB } from '../db/schema'
-import { addTransaction, createAsset, setMeta, setPrice } from '../db/repo'
+import {
+  addEntry,
+  addTransaction,
+  createAsset,
+  createRecurringCashflow,
+  saveCategory,
+  setMeta,
+  setPrice,
+} from '../db/repo'
 import {
   BackupFormatError,
   createBackup,
@@ -140,5 +148,35 @@ describe('copia de seguridad', () => {
     })
     await restoreBackup(await readBackup(v1), db)
     expect((await db.pricePoints.get('p1'))?.balanceCents).toBe(500000)
+    expect(await db.cashflow.count()).toBe(0)
+  })
+
+  it('incluye ingresos, gastos, categorías y recurrentes (esquema 2)', async () => {
+    const cat = await saveCategory({ name: 'Mascotas', kind: 'expense' }, db)
+    await addEntry(
+      { kind: 'expense', date: '2026-12-02', amountCents: 4500, categoryId: cat.id },
+      db,
+    )
+    await createRecurringCashflow(
+      {
+        name: 'Spotify',
+        kind: 'expense',
+        categoryId: 'exp-subscriptions',
+        amountCents: 1199,
+        frequency: 'monthly',
+        dayOfMonth: 10,
+        startMonth: '2026-01',
+        subscription: true,
+        active: true,
+      },
+      db,
+    )
+    const payload = await readBackup(await createBackup({}, db))
+    expect(payload.schemaVersion).toBe(2)
+    await wipeAllData(db)
+    await restoreBackup(payload, db)
+    expect(await db.categories.count()).toBe(1)
+    expect((await db.cashflow.toArray())[0]?.amountCents).toBe(4500)
+    expect((await db.recurringCashflows.toArray())[0]?.name).toBe('Spotify')
   })
 })

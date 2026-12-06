@@ -158,3 +158,86 @@ export function defaultsForType(type: AssetType): {
 export function emptyByType(): Record<AssetType, number> {
   return Object.fromEntries(ASSET_TYPES.map((t) => [t, 0])) as Record<AssetType, number>
 }
+
+// ── Flujo de caja (Fase 3) ───────────────────────────────────────────────────
+
+export type CashflowKind = 'income' | 'expense'
+
+/** Categoría de ingreso o gasto. Las de serie viven en código; la tabla guarda propias y cambios. */
+export interface Category {
+  id: string
+  name: string
+  kind: CashflowKind
+  archived?: boolean
+}
+
+/** Ingreso o gasto anotado a mano (F3.1). */
+export interface CashflowEntry {
+  id: string
+  kind: CashflowKind
+  date: IsoDate
+  /** Siempre positivo; el signo lo da `kind`. */
+  amountCents: number
+  categoryId: string
+  note?: string
+  /** Cargo o ingreso recurrente que lo generó. */
+  recurringId?: string
+  /** Deuda amortizada con este pago (F3.4) y cuánto se le restó, para deshacerlo al borrar. */
+  liabilityId?: string
+  amortizedCents?: number
+  createdAt: IsoDateTime
+}
+
+export const FREQUENCIES = ['monthly', 'quarterly', 'yearly'] as const
+export type Frequency = (typeof FREQUENCIES)[number]
+
+/** Cargo o ingreso que se repite: suscripciones, recibos del hogar, nómina, cuota de hipoteca. */
+export interface RecurringCashflow {
+  id: string
+  name: string
+  kind: CashflowKind
+  categoryId: string
+  amountCents: number
+  frequency: Frequency
+  /** 1-28 para que exista en todos los meses. */
+  dayOfMonth: number
+  /** Primer mes en que se cobra; fija el ritmo de los trimestrales y anuales. */
+  startMonth: MonthKey
+  /** Cuenta para el total de suscripciones. */
+  subscription: boolean
+  /** Hipoteca o préstamo que amortiza (F3.4) y parte de la cuota que va a capital. */
+  liabilityId?: string
+  principalCents?: number
+  active: boolean
+  createdAt: IsoDateTime
+}
+
+export const FREQUENCY_LABELS: Record<Frequency, string> = {
+  monthly: 'Mensual',
+  quarterly: 'Trimestral',
+  yearly: 'Anual',
+}
+
+/** Categorías de serie, con id estable para que las copias y los cambios de nombre casen. */
+export const DEFAULT_CATEGORIES: readonly Category[] = [
+  { id: 'inc-salary', name: 'Nómina', kind: 'income' },
+  { id: 'inc-extra', name: 'Extras y bonus', kind: 'income' },
+  { id: 'inc-rent', name: 'Alquiler cobrado', kind: 'income' },
+  { id: 'inc-returns', name: 'Intereses y dividendos', kind: 'income' },
+  { id: 'inc-other', name: 'Otros ingresos', kind: 'income' },
+  { id: 'exp-home', name: 'Hipoteca o alquiler', kind: 'expense' },
+  { id: 'exp-utilities', name: 'Luz, agua y gas', kind: 'expense' },
+  { id: 'exp-telecom', name: 'Internet y móvil', kind: 'expense' },
+  { id: 'exp-community', name: 'Comunidad', kind: 'expense' },
+  { id: 'exp-insurance', name: 'Seguros', kind: 'expense' },
+  { id: 'exp-subscriptions', name: 'Suscripciones', kind: 'expense' },
+  { id: 'exp-groceries', name: 'Supermercado', kind: 'expense' },
+  { id: 'exp-eating-out', name: 'Restaurantes', kind: 'expense' },
+  { id: 'exp-transport', name: 'Transporte', kind: 'expense' },
+  { id: 'exp-health', name: 'Salud', kind: 'expense' },
+  { id: 'exp-leisure', name: 'Ocio y viajes', kind: 'expense' },
+  { id: 'exp-shopping', name: 'Compras', kind: 'expense' },
+  { id: 'exp-education', name: 'Educación', kind: 'expense' },
+  { id: 'exp-taxes', name: 'Impuestos', kind: 'expense' },
+  { id: 'exp-other', name: 'Otros gastos', kind: 'expense' },
+]

@@ -7,6 +7,10 @@ import {
 } from '../db/schema'
 import {
   ASSET_TYPES,
+  FREQUENCIES,
+  type CashflowEntry,
+  type Category,
+  type RecurringCashflow,
   LIABILITY_TYPES,
   TRANSACTION_KINDS,
   type Asset,
@@ -39,6 +43,10 @@ export interface BackupData {
   snapshots: MonthlySnapshot[]
   recurringRules: RecurringRule[]
   meta: MetaEntry[]
+  /** Desde el esquema 2 (Fase 3). Las copias anteriores no los traen. */
+  categories: Category[]
+  cashflow: CashflowEntry[]
+  recurringCashflows: RecurringCashflow[]
 }
 
 export interface BackupPayload {
@@ -85,6 +93,9 @@ export async function collectData(database: MailaifDB = defaultDb): Promise<Back
       snapshots: await database.snapshots.toArray(),
       recurringRules: await database.recurringRules.toArray(),
       meta: (await database.meta.toArray()).filter((m) => !LOCAL_ONLY_META.has(m.key)),
+      categories: await database.categories.toArray(),
+      cashflow: await database.cashflow.toArray(),
+      recurringCashflows: await database.recurringCashflows.toArray(),
     }),
   )
 }
@@ -177,6 +188,17 @@ function checkArray<T>(
   return value as T[]
 }
 
+const isKind = (v: unknown) => v === 'income' || v === 'expense'
+
+/** Tablas añadidas en esquemas posteriores: si faltan (copia antigua), vacías. */
+function optionalArray<T>(
+  value: unknown,
+  name: string,
+  check: (x: Record<string, unknown>) => boolean,
+): T[] {
+  return value === undefined ? [] : checkArray<T>(value, name, check)
+}
+
 function validatePayload(raw: unknown): BackupPayload {
   if (!isObj(raw) || !isObj(raw.data) || typeof raw.version !== 'number')
     throw new BackupFormatError('Copia dañada')
@@ -237,11 +259,43 @@ function validatePayload(raw: unknown): BackupPayload {
         (r) => isStr(r.id) && isStr(r.assetId) && isInt(r.amountCents) && isInt(r.dayOfMonth),
       ),
       meta: d.meta === undefined ? [] : checkArray<MetaEntry>(d.meta, 'meta', (m) => isStr(m.key)),
+      categories: optionalArray<Category>(
+        d.categories,
+        'categories',
+        (c) => isStr(c.id) && isStr(c.name) && isKind(c.kind),
+      ),
+      cashflow: optionalArray<CashflowEntry>(
+        d.cashflow,
+        'cashflow',
+        (e) =>
+          isStr(e.id) &&
+          isKind(e.kind) &&
+          isStr(e.date) &&
+          isInt(e.amountCents) &&
+          isStr(e.categoryId) &&
+          optInt(e.amortizedCents),
+      ),
+      recurringCashflows: optionalArray<RecurringCashflow>(
+        d.recurringCashflows,
+        'recurringCashflows',
+        (r) =>
+          isStr(r.id) &&
+          isStr(r.name) &&
+          isKind(r.kind) &&
+          isInt(r.amountCents) &&
+          isInt(r.dayOfMonth) &&
+          isStr(r.startMonth) &&
+          (FREQUENCIES as readonly unknown[]).includes(r.frequency) &&
+          optInt(r.principalCents),
+      ),
     },
   }
 }
 
-/** Punto único para adaptar copias antiguas al esquema actual (D-07). v1 no necesita cambios. */
+/**
+ * Punto único para adaptar copias antiguas al esquema actual (D-07).
+ * v1 → v2: solo faltan las tablas de flujo de caja, que `validatePayload` ya deja vacías.
+ */
 function migratePayload(payload: BackupPayload): BackupPayload {
   if (payload.schemaVersion > SCHEMA_VERSION) {
     throw new BackupFormatError('La copia es de una versión más nueva de Mailaif: actualiza la app')
@@ -270,6 +324,9 @@ export async function restoreBackup(
       await database.liabilities.bulkAdd(d.liabilities)
       await database.snapshots.bulkAdd(d.snapshots)
       await database.recurringRules.bulkAdd(d.recurringRules)
+      await database.categories.bulkAdd(d.categories)
+      await database.cashflow.bulkAdd(d.cashflow)
+      await database.recurringCashflows.bulkAdd(d.recurringCashflows)
       await database.meta.bulkPut([
         ...d.meta.filter((m) => !LOCAL_ONLY_META.has(m.key)),
         ...keepLocal,

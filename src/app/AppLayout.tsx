@@ -1,19 +1,25 @@
-import { ChartPie, Layers, PlusCircle, Settings } from 'lucide-react'
+import { ChartPie, Layers, PlusCircle, Settings, Wallet } from 'lucide-react'
 import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import { TabBar, type TabItem } from '../ui/components'
 import { requestPersistence } from '../backup/storage'
 import { autoRefreshIfDue } from '../prices/refresh'
+import { usePendingCashflows } from '../screens/Mes/usePending'
 import { closePendingMonths } from './startup'
 
 const tabs: readonly TabItem[] = [
   { to: '/', label: 'Patrimonio', icon: ChartPie, end: true },
   { to: '/activos', label: 'Activos', icon: Layers },
+  { to: '/mes', label: 'Mes', icon: Wallet },
   { to: '/anadir', label: 'Añadir', icon: PlusCircle },
   { to: '/ajustes', label: 'Ajustes', icon: Settings },
 ]
 
 export function AppLayout() {
+  const pending = usePendingCashflows()
+  const items = tabs.map((t) =>
+    t.to === '/mes' && pending?.length ? { ...t, badge: pending.length } : t,
+  )
   // Al abrir (y al volver a la app): precios del día y cierre de meses pasados que falten.
   useEffect(() => {
     const run = () => {
@@ -39,7 +45,7 @@ export function AppLayout() {
       <main>
         <Outlet />
       </main>
-      <TabBar items={tabs} />
+      <TabBar items={items} />
     </>
   )
 }

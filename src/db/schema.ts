@@ -1,6 +1,9 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   Asset,
+  CashflowEntry,
+  Category,
+  RecurringCashflow,
   Liability,
   MonthlySnapshot,
   PricePoint,
@@ -27,6 +30,9 @@ export class MailaifDB extends Dexie {
   snapshots!: EntityTable<MonthlySnapshot, 'id'>
   recurringRules!: EntityTable<RecurringRule, 'id'>
   meta!: EntityTable<MetaEntry, 'key'>
+  categories!: EntityTable<Category, 'id'>
+  cashflow!: EntityTable<CashflowEntry, 'id'>
+  recurringCashflows!: EntityTable<RecurringCashflow, 'id'>
 
   constructor(name = 'mailaif') {
     super(name)
@@ -39,10 +45,16 @@ export class MailaifDB extends Dexie {
       recurringRules: 'id, assetId',
       meta: 'key',
     })
+    // v2 (Fase 3): flujo de caja. Solo añade tablas; los datos de v1 no cambian.
+    this.version(2).stores({
+      categories: 'id, kind',
+      cashflow: 'id, date, kind, categoryId, recurringId',
+      recurringCashflows: 'id, categoryId, liabilityId',
+    })
   }
 }
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 export const db = new MailaifDB()
 
@@ -54,5 +66,8 @@ export const TABLE_NAMES = [
   'snapshots',
   'recurringRules',
   'meta',
+  'categories',
+  'cashflow',
+  'recurringCashflows',
 ] as const
 export type TableName = (typeof TABLE_NAMES)[number]

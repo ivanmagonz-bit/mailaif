@@ -1,5 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Download, HardDrive, LineChart, Info, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import {
+  Download,
+  HardDrive,
+  LineChart,
+  Tags,
+  Info,
+  ShieldCheck,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { getMeta } from '../../db/repo'
 import { db } from '../../db/schema'
@@ -102,6 +111,22 @@ export function AjustesScreen() {
         Tus datos solo están en este dispositivo. Exporta una copia cifrada cada semana y úsala para
         pasar los datos del ordenador al iPhone.
       </p>
+
+      <SectionHeader title="Ingresos y gastos" />
+      <Card flush>
+        <ListGroup>
+          <ListRow
+            leading={
+              <Badge color="var(--color-type-savings)">
+                <Tags size={16} aria-hidden />
+              </Badge>
+            }
+            title="Categorías"
+            subtitle="Renombra, archiva o crea las tuyas"
+            to="/ajustes/categorias"
+          />
+        </ListGroup>
+      </Card>
 
       <SectionHeader title="Precios" />
       <Card flush>
