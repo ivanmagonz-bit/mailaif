@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import { TabBar, type TabItem } from '../ui/components'
 import { requestPersistence } from '../backup/storage'
+import { autoRefreshIfDue } from '../prices/refresh'
 import { closePendingMonths } from './startup'
 
 const tabs: readonly TabItem[] = [
@@ -13,12 +14,17 @@ const tabs: readonly TabItem[] = [
 ]
 
 export function AppLayout() {
-  // Al abrir (y al volver a la app) cierra los meses pasados que falten.
+  // Al abrir (y al volver a la app): precios del día y cierre de meses pasados que falten.
   useEffect(() => {
     const run = () => {
-      closePendingMonths().catch((err: unknown) =>
-        console.error('No se pudieron cerrar los meses', err),
-      )
+      // Primero los precios del día (si hay servidor) y luego el cierre de meses pendientes.
+      autoRefreshIfDue()
+        .catch((err: unknown) => console.warn('No se pudieron actualizar los precios', err))
+        .finally(() => {
+          closePendingMonths().catch((err: unknown) =>
+            console.error('No se pudieron cerrar los meses', err),
+          )
+        })
     }
     run()
     // Pide al navegador que no borre los datos por falta de espacio o inactividad (D-02).

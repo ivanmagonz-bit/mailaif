@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Download, HardDrive, Info, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { Download, HardDrive, LineChart, Info, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { getMeta } from '../../db/repo'
 import { db } from '../../db/schema'
@@ -16,6 +16,9 @@ import { Card, ConfirmSheet, ListGroup, ListRow, SectionHeader, Sheet } from '..
 import { Screen } from '../../ui/Screen'
 import { ExportSheet } from './ExportSheet'
 import { ImportSheet } from './ImportSheet'
+import { PriceServerSheet } from './PriceServerSheet'
+import { getPriceServer } from '../../prices/client'
+import { LAST_REFRESH_KEY } from '../../prices/refresh'
 import styles from './AjustesScreen.module.css'
 
 function Badge({ color, children }: { color: string; children: ReactNode }) {
@@ -32,11 +35,15 @@ const mb = (b?: number) =>
     : `${(b / 1_048_576).toLocaleString('es-ES', { maximumFractionDigits: 1 })} MB`
 
 export function AjustesScreen() {
-  const [sheet, setSheet] = useState<'export' | 'import' | 'about' | 'wipe' | null>(null)
+  const [sheet, setSheet] = useState<'export' | 'import' | 'about' | 'wipe' | 'prices' | null>(null)
   const [storage, setStorage] = useState<StorageStatus | null>(null)
   const lastBackup = useLiveQuery(() => getMeta<string>(LAST_BACKUP_KEY), [])
   const counts = useLiveQuery(
     async () => ({ assets: await db.assets.count(), snapshots: await db.snapshots.count() }),
+    [],
+  )
+  const priceServer = useLiveQuery(
+    async () => ({ config: await getPriceServer(), last: await getMeta<string>(LAST_REFRESH_KEY) }),
     [],
   )
   const days = daysSince(lastBackup)
@@ -95,6 +102,26 @@ export function AjustesScreen() {
         Tus datos solo están en este dispositivo. Exporta una copia cifrada cada semana y úsala para
         pasar los datos del ordenador al iPhone.
       </p>
+
+      <SectionHeader title="Precios" />
+      <Card flush>
+        <ListGroup>
+          <ListRow
+            leading={
+              <Badge color="var(--color-type-stock)">
+                <LineChart size={16} aria-hidden />
+              </Badge>
+            }
+            title="Precios automáticos"
+            subtitle={
+              priceServer?.config
+                ? `Activados${priceServer.last ? ` · última actualización ${formatDate(priceServer.last)}` : ''}`
+                : 'Sin configurar: los precios son manuales'
+            }
+            onClick={() => setSheet('prices')}
+          />
+        </ListGroup>
+      </Card>
 
       <SectionHeader title="Almacenamiento" />
       <Card flush>
@@ -173,6 +200,7 @@ export function AjustesScreen() {
 
       <ExportSheet open={sheet === 'export'} onClose={() => setSheet(null)} />
       <ImportSheet open={sheet === 'import'} onClose={() => setSheet(null)} />
+      <PriceServerSheet open={sheet === 'prices'} onClose={() => setSheet(null)} />
       <ConfirmSheet
         open={sheet === 'wipe'}
         title="Borrar todos los datos"
