@@ -1,32 +1,78 @@
-.empty {
+.add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-right: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-accent-text);
+}
+
+.addOptions {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: var(--space-8) var(--space-6);
-}
-
-.icon {
-  color: var(--color-text-secondary);
-}
-
-.title {
-  margin: var(--space-3) 0 0;
-  font: var(--text-title);
-}
-
-.text {
-  margin: var(--space-2) 0 0;
-  font: var(--text-subhead);
-  color: var(--color-text-secondary);
+  gap: var(--space-3);
+  padding-top: var(--space-2);
 }
 
 .link {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
-  margin-top: var(--space-2);
   color: var(--color-accent-text);
   font: var(--text-headline);
   text-decoration: none;
+}
+
+.total {
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pos {
+  color: var(--color-positive);
+}
+
+.neg {
+  color: var(--color-negative);
+}
+
+.warn {
+  color: var(--color-type-stock);
+}
+
+.none {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font: var(--text-subhead);
+  margin-top: var(--space-6);
+}
+
+.archivedToggle {
+  align-self: center;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+}
+
+.spinning svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refreshStatus {
+  margin: calc(-1 * var(--space-2)) var(--space-1) 0;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
 }

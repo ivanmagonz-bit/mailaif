@@ -1,3 +1,9 @@
+.heroSection {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-1);
+}
+
 .label {
   margin: 0;
   font: var(--text-subhead);
@@ -7,10 +13,102 @@
 .hero {
   margin: var(--space-1) 0 0;
   font: var(--text-hero);
+  letter-spacing: -0.02em;
 }
 
-.hint {
-  margin: var(--space-3) 0 0;
+.change {
+  margin: var(--space-1) 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.since {
+  margin: var(--space-1) 0 0;
   font: var(--text-subhead);
+  font-weight: 400;
   color: var(--color-text-secondary);
+}
+
+.pos {
+  color: var(--color-positive);
+}
+
+.neg {
+  color: var(--color-negative);
+}
+
+.warn {
+  margin: var(--space-2) 0 0;
+  font: var(--text-footnote);
+  color: var(--color-type-stock);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-accent-text);
+  font: var(--text-headline);
+  text-decoration: none;
+}
+
+.bar {
+  display: flex;
+  height: 12px;
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.bar span {
+  min-width: 3px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--text-footnote);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.share {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.closed {
+  margin: 0;
+  text-align: center;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.backupBanner {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-type-stock) 14%, var(--color-card));
+  color: var(--color-text);
+  font: var(--text-subhead);
+  text-decoration: none;
+}
+
+.backupBanner strong {
+  color: var(--color-accent-text);
 }

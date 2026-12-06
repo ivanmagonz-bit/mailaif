@@ -49,3 +49,22 @@
 .label {
   font: var(--text-caption);
 }
+
+.iconWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-negative);
+  color: #fff;
+  font: 600 11px/18px var(--font-sans);
+  text-align: center;
+}

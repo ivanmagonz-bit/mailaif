@@ -1,0 +1,210 @@
+.addLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-accent-text);
+  font: var(--text-body);
+  text-decoration: none;
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.monthTitle {
+  margin: 0;
+  font: var(--text-headline);
+}
+
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+
+.navButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.summary div {
+  min-width: 0;
+}
+
+.summary dt {
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.summary dd {
+  margin: 2px 0 0;
+  font: 600 20px/25px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.pos {
+  color: var(--color-positive);
+}
+
+.neg {
+  color: var(--color-negative);
+}
+
+.quickAdd {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.quickButton {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-control);
+  background: var(--color-fill);
+  color: var(--color-accent-text);
+  font: var(--text-headline);
+  text-decoration: none;
+}
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categoryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: var(--text-callout);
+}
+
+.track {
+  height: 6px;
+  margin-top: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  overflow: hidden;
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: inherit;
+  background: var(--color-type-real-estate);
+}
+
+.reminders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.reminder + .reminder {
+  border-top: 0.5px solid var(--color-separator);
+}
+
+.reminderIcon {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.soonIcon {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.reminderText {
+  flex: 1;
+  min-width: 150px;
+}
+
+.reminderTitle,
+.reminderSub {
+  margin: 0;
+}
+
+.reminderTitle {
+  font: var(--text-callout);
+}
+
+.reminderSub {
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.reminderButtons {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.amount {
+  font: var(--text-callout);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.totals dt {
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.totals dd {
+  margin: 2px 0 0;
+  font: 600 17px/22px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.totals dd small {
+  display: block;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}
+
+.dayLabel {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
+  font: var(--text-footnote);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}

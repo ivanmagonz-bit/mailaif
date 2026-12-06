@@ -28,6 +28,14 @@ Node 22 o superior.
   necesita que el repositorio sea público (el código no contiene datos personales).
 - **Cloudflare Pages**: conectar el repositorio, comando `npm run build`, carpeta `dist`.
 
+## Ingresos y gastos
+
+Ver [docs/flujo-de-caja.md](docs/flujo-de-caja.md): pestaña Mes, recurrentes y avisos.
+
+## Precios automáticos
+
+Ver [docs/precios.md](docs/precios.md): servidor propio en Cloudflare con EODHD y CoinGecko.
+
 ## Instalar en iPhone
 
 Abrir la URL en Safari → Compartir → _Añadir a pantalla de inicio_. Abrir siempre desde el icono

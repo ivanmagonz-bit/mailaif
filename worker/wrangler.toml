@@ -1,0 +1,11 @@
+# Despliegue con la CLI (opcional): npx wrangler deploy --config worker/wrangler.toml
+name = "mailaif-precios"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://ivanmagonz-bit.github.io"
+
+# Secretos (no van aquí):
+#   npx wrangler secret put EODHD_API_TOKEN --config worker/wrangler.toml
+#   npx wrangler secret put APP_KEY --config worker/wrangler.toml

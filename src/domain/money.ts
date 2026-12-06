@@ -65,3 +65,41 @@ export function parseEurosToCents(input: string): number | null {
   if (!Number.isSafeInteger(cents)) return null
   return negative ? -cents : cents
 }
+
+const percentFormatter = new Intl.NumberFormat('es-ES', {
+  style: 'percent',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: 'exceptZero',
+})
+
+/** 0.0523 → "+5,23 %". */
+export function formatPercent(ratio: number): string {
+  return percentFormatter.format(ratio)
+}
+
+/** Importe con signo explícito: "+1.234,56 €" / "-20,00 €". */
+export function formatSignedCents(cents: number): string {
+  const s = formatCents(cents)
+  return cents > 0 ? `+${s}` : s
+}
+
+/** Importe compacto para ejes de gráficos: "12,3 mil €", "1,2 M €". */
+export function formatCompactCents(cents: number): string {
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(cents / 100)
+}
+
+/** Suma segura de céntimos (lanza si deja de ser entero seguro). */
+export function sumCents(values: readonly number[]): number {
+  let total = 0
+  for (const v of values) {
+    total += v
+    if (!Number.isSafeInteger(total)) throw new RangeError('Desbordamiento al sumar importes')
+  }
+  return total
+}
