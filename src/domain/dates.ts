@@ -70,3 +70,15 @@ export function formatDate(date: IsoDate): string {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number]
   return dateFormatter.format(new Date(Date.UTC(y, m - 1, d))).replace('.', '')
 }
+
+const monthLongFormatter = new Intl.DateTimeFormat('es-ES', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** "2026-12" → "diciembre de 2026". */
+export function formatMonthLong(month: MonthKey): string {
+  const [y, m] = month.split('-').map(Number) as [number, number]
+  return monthLongFormatter.format(new Date(Date.UTC(y, m - 1, 1)))
+}

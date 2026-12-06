@@ -85,6 +85,13 @@ export function AportacionScreen() {
       initialAssetId={initialAsset}
       initialMode={initialMode}
       editing={editing}
+      prefill={{
+        amountCents: Number(params.get('importe')) > 0 ? Number(params.get('importe')) : undefined,
+        date: isValidIsoDate(params.get('fecha') ?? '')
+          ? (params.get('fecha') ?? undefined)
+          : undefined,
+        ruleId: params.get('regla') ?? undefined,
+      }}
       data={data}
     />
   )
@@ -96,18 +103,23 @@ function MovementForm({
   initialMode,
   editing,
   data,
+  prefill,
 }: {
   assets: Asset[]
   initialAssetId: string
   initialMode: Mode
   editing?: Transaction
+  prefill: { amountCents?: number; date?: string; ruleId?: string }
   data: NonNullable<ReturnType<typeof useAppData>>
 }) {
   const navigate = useNavigate()
   const [assetId, setAssetId] = useState(initialAssetId)
   const [mode, setMode] = useState<Mode>(initialMode)
-  const [amount, setAmount] = useState<number | null>(editing?.amountCents ?? null)
-  const [date, setDate] = useState(editing?.date ?? todayIso())
+  const [amount, setAmount] = useState<number | null>(
+    editing?.amountCents ??
+      (Number.isSafeInteger(prefill.amountCents) ? (prefill.amountCents ?? null) : null),
+  )
+  const [date, setDate] = useState(editing?.date ?? prefill.date ?? todayIso())
   const [units, setUnits] = useState<string | null>(editing?.units ?? null)
   const [price, setPriceValue] = useState<number | null>(editing?.pricePerUnitCents ?? null)
   const [fee, setFee] = useState<number | null>(editing?.feeCents ?? null)
@@ -173,7 +185,7 @@ function MovementForm({
           : mode === 'in'
             ? 'deposit'
             : 'withdrawal'
-        let recurringRuleId = editing?.recurringRuleId
+        let recurringRuleId = editing?.recurringRuleId ?? prefill.ruleId
         if (!editing && repeat && mode === 'in' && amount !== null) {
           const rule = await createRecurringRule({
             assetId: asset.id,
@@ -302,7 +314,7 @@ function MovementForm({
               maxLength={140}
             />
           ) : null}
-          {mode === 'in' && !editing ? (
+          {mode === 'in' && !editing && !prefill.ruleId ? (
             <ToggleField
               label="Repetir cada mes"
               checked={repeat}

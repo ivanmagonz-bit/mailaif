@@ -83,3 +83,10 @@
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
+
+.closed {
+  margin: 0;
+  text-align: center;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}

@@ -7,7 +7,9 @@ import { monthChange } from '../../domain/snapshots'
 import { ASSET_TYPE_LABELS } from '../../domain/types'
 import { distribution } from '../../domain/valuation'
 import {
+  Button,
   Card,
+  ConfirmSheet,
   EmptyState,
   ListGroup,
   ListRow,
@@ -17,6 +19,10 @@ import {
 } from '../../ui/components'
 import { Screen } from '../../ui/Screen'
 import { EvolutionChart } from './EvolutionChart'
+import { RecurringProposals } from './RecurringProposals'
+import { closeCurrentMonth } from '../../app/startup'
+import { useState } from 'react'
+import { formatMonthLong } from '../../domain/dates'
 import styles from './PatrimonioScreen.module.css'
 
 const pct = (share: number) => (share > 0 && share < 0.01 ? '<1 %' : `${Math.round(share * 100)} %`)
@@ -24,6 +30,7 @@ const pct = (share: number) => (share > 0 && share < 0.01 ? '<1 %' : `${Math.rou
 export function PatrimonioScreen() {
   const data = useAppData()
   const nw = useNetWorth(data)
+  const [closeOpen, setCloseOpen] = useState(false)
 
   if (!data || !nw) return <Screen title="Patrimonio">{null}</Screen>
 
@@ -85,6 +92,8 @@ export function PatrimonioScreen() {
         {series.length > 1 ? <EvolutionChart data={series} /> : null}
       </Card>
 
+      <RecurringProposals data={data} />
+
       {parts.length > 0 ? (
         <>
           <SectionHeader title="Distribución" />
@@ -108,8 +117,7 @@ export function PatrimonioScreen() {
                     style={{ background: TYPE_COLORS[p.type] }}
                     aria-hidden
                   />
-                  {ASSET_TYPE_LABELS[p.type]}{' '}
-                  <span className={styles.share}>{pct(p.share)}</span>
+                  {ASSET_TYPE_LABELS[p.type]} <span className={styles.share}>{pct(p.share)}</span>
                 </li>
               ))}
             </ul>
@@ -150,6 +158,26 @@ export function PatrimonioScreen() {
           />
         </ListGroup>
       </Card>
+
+      {data.snapshots.some((x) => x.month === month) ? (
+        <p className={styles.closed}>{formatMonthLong(month)} ya está cerrado.</p>
+      ) : (
+        <Button variant="plain" onClick={() => setCloseOpen(true)}>
+          Cerrar {formatMonthLong(month)}
+        </Button>
+      )}
+      <ConfirmSheet
+        open={closeOpen}
+        destructive={false}
+        title="Cerrar mes"
+        message={`Se guardará la foto de ${formatMonthLong(month)} con los valores de hoy (${formatCents(nw.netWorthCents)}). Después no cambia. Si no lo cierras, se hará solo al empezar el mes siguiente.`}
+        confirmLabel="Cerrar mes"
+        onConfirm={async () => {
+          await closeCurrentMonth()
+          setCloseOpen(false)
+        }}
+        onCancel={() => setCloseOpen(false)}
+      />
     </Screen>
   )
 }
