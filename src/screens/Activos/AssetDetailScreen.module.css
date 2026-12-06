@@ -99,3 +99,15 @@
   text-align: center;
   font: var(--text-callout);
 }
+
+.inlineButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+}
+
+.inlineButton:disabled {
+  opacity: 0.5;
+}

@@ -14,7 +14,9 @@ import { formatDate, todayIso } from '../../domain/dates'
 import { formatUnits } from '../../domain/decimal'
 import { formatCents, formatPercent, formatSignedCents } from '../../domain/money'
 import { ASSET_TYPE_LABELS, type Transaction } from '../../domain/types'
-import { computePosition } from '../../domain/valuation'
+import { computePosition, latestPricePoint } from '../../domain/valuation'
+import { isStale, priceAgeDays, SOURCE_LABELS } from '../../domain/prices'
+import { refreshPrices } from '../../prices/refresh'
 import {
   Button,
   Card,
@@ -40,6 +42,8 @@ export function AssetDetailScreen() {
   const navigate = useNavigate()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshMsg, setRefreshMsg] = useState<string | null>(null)
 
   const asset = data?.assets.find((a) => a.id === id)
   const position = useMemo(
@@ -68,6 +72,24 @@ export function AssetDetailScreen() {
   const rules = data.rules.filter((r) => r.assetId === id)
   const debts = data.liabilities.filter((l) => l.linkedAssetId === id)
   const isUnits = asset.valuationMode === 'units'
+  const lastPoint = latestPricePoint(asset, data.prices, todayIso())
+
+  const refreshOne = async () => {
+    setRefreshing(true)
+    setRefreshMsg(null)
+    try {
+      const r = await refreshPrices({ force: true, assetIds: [asset.id] })
+      setRefreshMsg(
+        r.notConfigured
+          ? 'Configura el servidor de precios en Ajustes.'
+          : r.failed[0]
+            ? r.failed[0].error
+            : 'Precio actualizado.',
+      )
+    } finally {
+      setRefreshing(false)
+    }
+  }
 
   const remove = async () => {
     await deleteAsset(asset.id)
@@ -89,8 +111,26 @@ export function AssetDetailScreen() {
             Sin {isUnits ? 'precio' : 'saldo'} registrado: se muestra lo invertido.
           </p>
         ) : position.priceDate ? (
-          <p className={styles.sub}>
+          <p className={isStale(position.priceDate, todayIso()) ? styles.warn : styles.sub}>
             {isUnits ? 'Precio' : 'Saldo'} del {formatDate(position.priceDate)}
+            {lastPoint ? ` · ${SOURCE_LABELS[lastPoint.source]}` : ''}
+            {isStale(position.priceDate, todayIso())
+              ? ` · desactualizado (${priceAgeDays(position.priceDate, todayIso())} días)`
+              : ''}
+          </p>
+        ) : null}
+        {asset.priceSource !== 'manual' ? (
+          <p className={styles.sub}>
+            Precio automático ({SOURCE_LABELS[asset.priceSource]}).{' '}
+            <button
+              type="button"
+              className={styles.inlineButton}
+              disabled={refreshing}
+              onClick={refreshOne}
+            >
+              {refreshing ? 'Actualizando…' : 'Actualizar ahora'}
+            </button>
+            {refreshMsg ? <span role="status"> {refreshMsg}</span> : null}
           </p>
         ) : null}
         <dl className={styles.stats}>
@@ -200,7 +240,7 @@ export function AssetDetailScreen() {
               <ListRow
                 key={p.id}
                 title={formatCents((isUnits ? p.priceCents : p.balanceCents) ?? 0)}
-                subtitle={`${formatDate(p.date)} · ${p.source === 'manual' ? 'manual' : 'automático'}`}
+                subtitle={`${formatDate(p.date)} · ${SOURCE_LABELS[p.source]}`}
                 value={<Trash2 size={18} className={styles.icon} aria-label="Borrar" />}
                 onClick={() => deletePrice(p.id)}
                 chevron={false}

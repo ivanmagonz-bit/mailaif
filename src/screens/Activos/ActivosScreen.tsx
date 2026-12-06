@@ -1,8 +1,11 @@
-import { Layers, Plus } from 'lucide-react'
+import { Layers, Plus, RefreshCw } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { positionsById, useAppData, useNetWorth } from '../../db/hooks'
 import { formatCents, formatPercent } from '../../domain/money'
+import { todayIso } from '../../domain/dates'
+import { isStale } from '../../domain/prices'
+import { refreshPrices, type RefreshSummary } from '../../prices/refresh'
 import {
   ASSET_GROUPS,
   ASSET_TYPE_LABELS,
@@ -39,6 +42,19 @@ export function ActivosScreen() {
   const [showArchived, setShowArchived] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const navigate = useNavigate()
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshResult, setRefreshResult] = useState<RefreshSummary | null>(null)
+
+  const refresh = async () => {
+    setRefreshing(true)
+    try {
+      setRefreshResult(await refreshPrices({ force: true }))
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  const hasAuto = data?.assets.some((a) => !a.archived && a.priceSource !== 'manual') ?? false
 
   const addButton = (
     <button
@@ -49,6 +65,23 @@ export function ActivosScreen() {
     >
       <Plus size={22} aria-hidden />
     </button>
+  )
+
+  const headerActions = (
+    <div className={styles.headerActions}>
+      {hasAuto ? (
+        <button
+          type="button"
+          className={`${styles.add} ${refreshing ? styles.spinning : ''}`}
+          aria-label="Actualizar precios"
+          disabled={refreshing}
+          onClick={refresh}
+        >
+          <RefreshCw size={20} aria-hidden />
+        </button>
+      ) : null}
+      {addButton}
+    </div>
   )
 
   const addSheet = (
@@ -99,7 +132,14 @@ export function ActivosScreen() {
   const assetName = (id?: string) => data.assets.find((a) => a.id === id)?.name
 
   return (
-    <Screen title="Activos" action={addButton}>
+    <Screen title="Activos" action={headerActions}>
+      {refreshResult ? (
+        <p className={styles.refreshStatus} role="status">
+          {refreshResult.notConfigured
+            ? 'Para actualizar precios solos, configura el servidor de precios en Ajustes.'
+            : `${refreshResult.updated} precios actualizados${refreshResult.failed.length ? `; fallaron ${refreshResult.failed.length}: ${refreshResult.failed.map((f) => `${f.name} (${f.error})`).join(', ')}` : '.'}`}
+        </p>
+      ) : null}
       <Chips label="Filtrar" options={filters} value={filter} onChange={setFilter} />
 
       {groups.map((g) => {
@@ -127,6 +167,8 @@ export function ActivosScreen() {
                       valueDetail={
                         p && !p.priced ? (
                           <span className={styles.warn}>Sin valor</span>
+                        ) : p && isStale(p.priceDate, todayIso()) ? (
+                          <span className={styles.warn}>Precio antiguo</span>
                         ) : p?.returnRatio != null ? (
                           <span className={p.returnRatio >= 0 ? styles.pos : styles.neg}>
                             {formatPercent(p.returnRatio)}

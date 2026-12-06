@@ -55,3 +55,24 @@
 .archivedToggle {
   align-self: center;
 }
+
+.headerActions {
+  display: flex;
+  align-items: center;
+}
+
+.spinning svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refreshStatus {
+  margin: calc(-1 * var(--space-2)) var(--space-1) 0;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}

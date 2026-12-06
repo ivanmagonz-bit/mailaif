@@ -5,6 +5,7 @@ import { createAsset, setPrice, updateAsset, ValidationError, type AssetInput } 
 import { db } from '../../db/schema'
 import { todayIso } from '../../domain/dates'
 import { validateIsin } from '../../domain/isin'
+import { autoSourceFor, SOURCE_LABELS } from '../../domain/prices'
 import {
   ASSET_TYPES,
   ASSET_TYPE_LABELS,
@@ -20,6 +21,7 @@ import {
   SectionHeader,
   SelectField,
   TextField,
+  ToggleField,
 } from '../../ui/components'
 import { Screen } from '../../ui/Screen'
 import styles from '../form.module.css'
@@ -55,12 +57,19 @@ function AssetForm({ existing }: { existing?: Asset }) {
     existing?.valuationMode ?? defaultsForType('fund').valuationMode,
   )
   const [initialValue, setInitialValue] = useState<number | null>(null)
+  const [autoPrice, setAutoPrice] = useState(existing ? existing.priceSource !== 'manual' : true)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
 
   const showIsin = type === 'fund' || type === 'etf' || type === 'stock' || type === 'pension'
   const showTicker = type === 'etf' || type === 'stock'
   const showCoingecko = type === 'crypto'
+  const autoSource = autoSourceFor({
+    type,
+    isin: showIsin && validateIsin(isin).ok ? isin : undefined,
+    coingeckoId: showCoingecko ? coingeckoId.trim() || undefined : undefined,
+    valuationMode: mode,
+  })
   const isinError =
     isin.trim() && !validateIsin(isin).ok ? 'ISIN no válido (revisa los 12 caracteres)' : undefined
 
@@ -78,7 +87,7 @@ function AssetForm({ existing }: { existing?: Asset }) {
       isin: showIsin ? isin : undefined,
       ticker: showTicker ? ticker : undefined,
       coingeckoId: showCoingecko ? coingeckoId : undefined,
-      priceSource: existing?.priceSource ?? defaultsForType(type).priceSource,
+      priceSource: autoSource && autoPrice ? autoSource : defaultsForType(type).priceSource,
       valuationMode: mode,
     }
     setSaving(true)
@@ -188,6 +197,18 @@ function AssetForm({ existing }: { existing?: Asset }) {
                 : 'Registras aportaciones y actualizas el saldo o valor cuando cambie.'
             }
           />
+          {autoSource ? (
+            <ToggleField
+              label="Precio automático"
+              checked={autoPrice}
+              onChange={setAutoPrice}
+              hint={
+                autoPrice
+                  ? `Se actualizará solo con ${SOURCE_LABELS[autoSource]} una vez al día.`
+                  : 'Pondrás el precio a mano.'
+              }
+            />
+          ) : null}
           {!existing && mode === 'balance' ? (
             <MoneyField
               label={type === 'real_estate' ? 'Valor actual' : 'Saldo actual'}
