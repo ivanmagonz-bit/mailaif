@@ -1,7 +1,7 @@
 {
   "name": "mailaif",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -b",
     "icons": "pwa-assets-generator && node scripts/icons-fullbleed.mjs",
-    "build:pages": "BASE_PATH=${BASE_PATH:-/mailaif/} npm run build && cp dist/index.html dist/404.html"
+    "build:pages": "BASE_PATH=${BASE_PATH:-/mailaif/} npm run build && cp dist/index.html dist/404.html",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "decimal.js-light": "^2.5.1",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.6",

@@ -18,3 +18,21 @@
   font: var(--text-subhead);
   color: var(--color-text-secondary);
 }
+
+.warn {
+  color: var(--color-type-stock);
+}
+
+.link {
+  color: var(--color-accent-text);
+}
+
+.danger {
+  color: var(--color-negative);
+}
+
+.footnote {
+  margin: calc(-1 * var(--space-2)) var(--space-4) 0;
+  font: var(--text-footnote);
+  color: var(--color-text-secondary);
+}

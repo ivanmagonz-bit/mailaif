@@ -2,6 +2,7 @@ import { ChartPie, Layers, PlusCircle, Settings } from 'lucide-react'
 import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import { TabBar, type TabItem } from '../ui/components'
+import { requestPersistence } from '../backup/storage'
 import { closePendingMonths } from './startup'
 
 const tabs: readonly TabItem[] = [
@@ -20,6 +21,8 @@ export function AppLayout() {
       )
     }
     run()
+    // Pide al navegador que no borre los datos por falta de espacio o inactividad (D-02).
+    requestPersistence().catch(() => undefined)
     const onVisible = () => document.visibilityState === 'visible' && run()
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)

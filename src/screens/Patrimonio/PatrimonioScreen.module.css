@@ -90,3 +90,17 @@
   font: var(--text-footnote);
   color: var(--color-text-secondary);
 }
+
+.backupBanner {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-type-stock) 14%, var(--color-card));
+  color: var(--color-text);
+  font: var(--text-subhead);
+  text-decoration: none;
+}
+
+.backupBanner strong {
+  color: var(--color-accent-text);
+}

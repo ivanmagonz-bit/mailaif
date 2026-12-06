@@ -1,5 +1,9 @@
 import { ChartPie } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { LAST_BACKUP_KEY } from '../../backup/backup'
+import { daysSince } from '../../backup/storage'
+import { getMeta } from '../../db/repo'
 import { useAppData, useNetWorth } from '../../db/hooks'
 import { monthOf, todayIso } from '../../domain/dates'
 import { formatCents, formatPercent, formatSignedCents } from '../../domain/money'
@@ -31,6 +35,7 @@ export function PatrimonioScreen() {
   const data = useAppData()
   const nw = useNetWorth(data)
   const [closeOpen, setCloseOpen] = useState(false)
+  const lastBackup = useLiveQuery(async () => (await getMeta<string>(LAST_BACKUP_KEY)) ?? null, [])
 
   if (!data || !nw) return <Screen title="Patrimonio">{null}</Screen>
 
@@ -93,6 +98,15 @@ export function PatrimonioScreen() {
       </Card>
 
       <RecurringProposals data={data} />
+
+      {lastBackup !== undefined && (daysSince(lastBackup ?? undefined) ?? Infinity) > 7 ? (
+        <Link to="/ajustes" className={styles.backupBanner}>
+          {lastBackup
+            ? `Tu última copia es de hace ${daysSince(lastBackup)} días.`
+            : 'Aún no has hecho ninguna copia de seguridad.'}{' '}
+          Tus datos solo están en este dispositivo: <strong>haz una copia</strong>.
+        </Link>
+      ) : null}
 
       {parts.length > 0 ? (
         <>
