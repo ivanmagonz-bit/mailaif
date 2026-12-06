@@ -13,6 +13,7 @@ import { distribution } from '../../domain/valuation'
 import {
   Button,
   Card,
+  Chips,
   ConfirmSheet,
   EmptyState,
   ListGroup,
@@ -29,12 +30,21 @@ import { useState } from 'react'
 import { formatMonthLong } from '../../domain/dates'
 import styles from './PatrimonioScreen.module.css'
 
+type Period = '6m' | '1y' | '3y' | 'all'
+const PERIODS: readonly { value: Period; label: string; months: number }[] = [
+  { value: '6m', label: '6M', months: 6 },
+  { value: '1y', label: '1A', months: 12 },
+  { value: '3y', label: '3A', months: 36 },
+  { value: 'all', label: 'Todo', months: 0 },
+]
+
 const pct = (share: number) => (share > 0 && share < 0.01 ? '<1 %' : `${Math.round(share * 100)} %`)
 
 export function PatrimonioScreen() {
   const data = useAppData()
   const nw = useNetWorth(data)
   const [closeOpen, setCloseOpen] = useState(false)
+  const [period, setPeriod] = useState<Period>('all')
   const lastBackup = useLiveQuery(async () => (await getMeta<string>(LAST_BACKUP_KEY)) ?? null, [])
 
   if (!data || !nw) return <Screen title="Patrimonio">{null}</Screen>
@@ -65,10 +75,12 @@ export function PatrimonioScreen() {
       .map((s) => ({ month: s.month, cents: s.netWorthCents })),
     { month, cents: nw.netWorthCents },
   ]
+  const months = PERIODS.find((p) => p.value === period)?.months ?? 0
+  const visible = months ? series.slice(-(months + 1)) : series
 
   return (
     <Screen title="Patrimonio">
-      <Card aria-labelledby="neto-label">
+      <section className={styles.heroSection} aria-labelledby="neto-label">
         <p id="neto-label" className={styles.label}>
           Patrimonio neto
         </p>
@@ -76,9 +88,11 @@ export function PatrimonioScreen() {
           {formatCents(nw.netWorthCents)}
         </p>
         {change ? (
-          <p className={`${styles.change} ${change.deltaCents >= 0 ? styles.pos : styles.neg}`}>
+          <p
+            className={`${styles.change} mono ${change.deltaCents >= 0 ? styles.pos : styles.neg}`}
+          >
             {formatSignedCents(change.deltaCents)}
-            {change.ratio !== null ? ` (${formatPercent(change.ratio)})` : ''}{' '}
+            {change.ratio !== null ? ` · ${formatPercent(change.ratio)}` : ''}{' '}
             <span className={styles.since}>este mes</span>
           </p>
         ) : (
@@ -94,8 +108,18 @@ export function PatrimonioScreen() {
             : se cuenta lo invertido.
           </p>
         ) : null}
-        {series.length > 1 ? <EvolutionChart data={series} /> : null}
-      </Card>
+        {series.length > 1 ? (
+          <>
+            <EvolutionChart data={visible} />
+            <Chips
+              label="Periodo del gráfico"
+              options={PERIODS.filter((p) => p.months === 0 || series.length > p.months / 2)}
+              value={period}
+              onChange={setPeriod}
+            />
+          </>
+        ) : null}
+      </section>
 
       <RecurringProposals data={data} />
 

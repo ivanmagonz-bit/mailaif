@@ -1,3 +1,4 @@
 .chart {
-  margin: var(--space-4) calc(-1 * var(--space-2)) 0;
+  /* A sangre: el gráfico ocupa todo el ancho de la pantalla, como en los trackers de inversión */
+  margin: var(--space-4) calc(-1 * var(--space-5)) var(--space-2);
 }

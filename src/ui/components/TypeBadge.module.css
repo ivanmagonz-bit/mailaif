@@ -5,5 +5,5 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  color: #fff;
+  color: var(--color-badge-icon);
 }
